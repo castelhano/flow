@@ -35,6 +35,11 @@ const Cittati = {
         return this._get("/saude");
     },
 
+    // { biAtualizadoEm, dias: ["AAAA-MM-DD", ...] } — dias que existem no BI
+    async dias() {
+        return this._get("/dias");
+    },
+
     // data: "AAAA-MM-DD"
     async viagensDoDia(data) {
         return this._get(`/viagens?data=${encodeURIComponent(data)}`);

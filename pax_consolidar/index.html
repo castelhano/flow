@@ -85,6 +85,10 @@
 }
 .drop-zone.mini svg { width: 16px; height: 16px; }
 .drop-zone.mini p { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#drop-gerencial input[type=month] {
+    height: 26px; font-size: 11px; font-family: var(--mono); padding: 0 6px; color-scheme: dark; cursor: text;
+    background: var(--bg-2); color: var(--text); border: 1px solid var(--border); border-radius: 4px;
+}
 
 .drop-zone {
     border: 1px dashed var(--border-hi);
@@ -525,6 +529,13 @@
                 <i data-lucide="bar-chart-2"></i>
                 <strong>Oferta × Demanda</strong>
                 <p>.json — múltiplos resumos</p>
+            </div>
+
+            <!-- Gerencial: cumprimento de viagens do mês (abre gerencial.html) -->
+            <div class="drop-zone mini" id="drop-gerencial" title="Cumprimento de viagens do mês por empresa (GPS Cittati) — abre em outra aba">
+                <i data-lucide="trending-up"></i>
+                <input type="month" id="gerencial-mes">
+                <strong>Gerencial</strong>
             </div>
         </div>
     </section>
@@ -1006,6 +1017,22 @@ _inputOD.addEventListener('change', e => {
         files.length === 1 ? files[0].name : `${files.length} arquivos selecionados`;
     UIController.abrirOfertaDemanda(files);
 });
+
+// Gerencial: escolhe o mês e abre a página própria em outra aba
+(function setupGerencial() {
+    const card  = document.getElementById('drop-gerencial');
+    const campo = document.getElementById('gerencial-mes');
+    const d = new Date();
+    d.setDate(d.getDate() <= 5 ? 0 : d.getDate() - 1);   // nos primeiros dias, o mês anterior (fechado)
+    const ym = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+    campo.value = ym(d);
+    const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+    campo.max = ym(ontem);
+    campo.addEventListener('click', e => e.stopPropagation());
+    card.addEventListener('click', () => {
+        if (campo.value) window.open(`gerencial.html?mes=${campo.value}`, '_blank');
+    });
+})();
 
 // ============================================================
 // Select-all para tabela de sugestões

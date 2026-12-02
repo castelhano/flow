@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerencial — Cumprimento de viagens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../static/css/app.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+/* ============================================================
+   Gerencial — cumprimento de viagens do mês (GPS Cittati)
+============================================================ */
+.gr-controles { display: flex; align-items: center; gap: 8px; }
+.gr-controles input[type=month], .gr-controles input[type=date] {
+    height: 32px; font-family: var(--mono); font-size: 12px; padding: 0 10px; color-scheme: dark;
+    background: var(--bg-3); color: var(--text); border: 1px solid var(--border-hi); border-radius: var(--radius);
+}
+.gr-controles input:disabled { opacity: .5; }
+.gr-controles .btn { height: 32px; }
+.gr-rotulo-campo { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+.gr-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.gr-link { background: none; border: none; cursor: pointer; font-family: var(--mono); font-size: 11px; color: var(--text-3); text-decoration: underline; }
+.gr-link:hover { color: var(--accent); }
+.gr-controles .btn:disabled { opacity: .5; cursor: default; }
+
+.gr-status { font-size: 13px; color: var(--text-2); line-height: 1.7; }
+.gr-status b { color: var(--text); font-weight: 500; }
+.gr-status-erro {
+    border: 1px solid var(--danger); background: var(--danger-dim); border-radius: var(--radius);
+    padding: 10px 14px; color: var(--text);
+}
+.gr-progresso { width: 260px; height: 4px; background: var(--bg-4); border-radius: 2px; overflow: hidden; margin: 8px 0 6px; }
+.gr-progresso > div { height: 100%; background: var(--accent); transition: width .2s; }
+.gr-fraco { color: var(--text-3); }
+.gr-esmaecido { opacity: .4; pointer-events: none; }
+
+/* Indicadores do mês */
+.gr-kpis { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 10px; }
+@media (max-width: 900px) { .gr-kpis { grid-template-columns: 1fr 1fr; } }
+.gr-kpi {
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px;
+}
+.gr-kpi-rotulo { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.gr-kpi-valor  { font-family: var(--mono); font-size: 24px; color: var(--text); line-height: 1.2; }
+.gr-kpi-hero .gr-kpi-valor { font-size: 34px; }
+.gr-kpi-hero { border-color: var(--border-hi); }
+.gr-kpi-sub    { font-size: 12px; color: var(--text-3); }
+
+/* Tabelas */
+.gr-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: auto; }
+.gr-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gr-tabela th {
+    font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-3); padding: 8px 10px; background: var(--bg-3); white-space: nowrap; text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+.gr-tabela tr.gr-grupo th { background: var(--bg-2); border-bottom: none; padding-bottom: 2px; color: var(--text-2); }
+.gr-tabela tr.gr-grupo th[colspan] { border-left: 1px solid var(--border); }
+.gr-tabela td { padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; color: var(--text-2); }
+.gr-tabela td:first-child { color: var(--text); }
+.gr-tabela td.gr-obs { white-space: normal; min-width: 220px; line-height: 1.9; }
+.gr-tabela .num { text-align: right; font-family: var(--mono); font-size: 12px; }
+.gr-tabela .gr-destaque { color: var(--text); font-weight: 500; }
+.gr-tabela tbody tr:hover { background: var(--muted-dim); }
+.gr-tabela tr.gr-total td { background: var(--bg-3); color: var(--text); font-weight: 500; border-bottom: none; }
+.gr-tabela tr.gr-vazio td { color: var(--text-3); font-style: italic; }
+.gr-tabela tr.gr-vazio td:first-child { font-style: normal; }
+.gr-alerta { color: var(--warning) !important; }
+.gr-ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+
+.gr-tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px; padding: 1px 6px; margin-right: 4px;
+    border-radius: 3px; cursor: help; font-style: normal;
+}
+.gr-tag-aviso { background: var(--warning-dim); color: var(--warning); }
+.gr-tag-info  { background: var(--bg-4); color: var(--text-2); }
+
+/* Gráfico */
+.gr-grafico-card { padding: 14px 16px 6px; }
+.gr-legenda { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.gr-traco { display: inline-block; width: 14px; height: 2px; border-radius: 1px; margin-right: 6px; vertical-align: 3px; }
+#gr-grafico { position: relative; }
+#gr-grafico svg { display: block; }
+.gr-grade { stroke: var(--border); stroke-width: 1; }
+.gr-eixo  { fill: var(--text-3); font-family: var(--mono); font-size: 10px; }
+.gr-fds   { fill: var(--text-2); }
+.gr-rotulo { fill: var(--text-2); font-family: var(--mono); font-size: 11px; }
+.gr-cruz  { stroke: var(--border-hi); stroke-width: 1; }
+.gr-tip {
+    position: absolute; pointer-events: none; min-width: 190px;
+    background: var(--bg-3); border: 1px solid var(--border-hi); border-radius: var(--radius); padding: 8px 10px;
+    font-size: 12px; color: var(--text-2);
+}
+.gr-tip-titulo { font-family: var(--mono); font-size: 11px; color: var(--text); margin-bottom: 4px; }
+.gr-tip-linha { display: grid; grid-template-columns: 14px 32px 64px auto; align-items: center; font-family: var(--mono); font-size: 11px; line-height: 1.8; }
+.gr-tip-linha b { color: var(--text); font-weight: 500; text-align: right; padding-right: 8px; }
+
+/* Dia a dia */
+.gr-barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gr-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.gr-barra-dir { display: flex; align-items: center; gap: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.seg button {
+    background: transparent; color: var(--text-3); border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; padding: 0 14px; height: 32px;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.ativo { background: var(--accent); color: white; }
+.gr-tabela tr.gr-secao-tit td {
+    background: var(--bg-2); color: var(--text); font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; padding-top: 16px; border-bottom: 1px solid var(--border-hi);
+}
+.gr-tabela tr.gr-secao-tit td span { color: var(--text-3); text-transform: none; letter-spacing: 0; margin-left: 10px; }
+.gr-tabela tr.gr-subtotal td { background: var(--muted-dim); color: var(--text); border-bottom: 1px solid var(--border-hi); }
+.gr-chip {
+    font-family: var(--mono); font-size: 11px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer;
+    background: var(--bg-2); color: var(--text-2); border: 1px solid var(--border);
+}
+.gr-chip:hover { border-color: var(--border-hi); }
+.gr-chip.ativo { background: var(--bg-3); color: var(--text); border-color: var(--border-hi); }
+
+.gr-notas { font-size: 12px; color: var(--text-3); line-height: 1.7; }
+.gr-notas b { color: var(--text-2); font-weight: 500; }
+.gr-secao { display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header id="topbar">
+    <div class="topbar-left">
+        <a href="index.html" class="btn btn-ghost">
+            <i data-lucide="arrow-left"></i> Voltar
+        </a>
+        <div class="logo">
+            <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+            GERENCIAL <span class="logo-sub">CUMPRIMENTO DE VIAGENS · GPS CITTATI</span>
+        </div>
+    </div>
+    <div id="topbar-right" class="gr-controles">
+        <input type="month" id="gr-mes" title="Mês (busca os dias no serviço)">
+        <span class="gr-sep"></span>
+        <label class="gr-rotulo-campo" for="gr-ini">de</label>
+        <input type="date" id="gr-ini" disabled title="Início do período (recorta o mês já carregado)">
+        <label class="gr-rotulo-campo" for="gr-fim">a</label>
+        <input type="date" id="gr-fim" disabled title="Fim do período (recorta o mês já carregado)">
+        <button id="gr-mes-inteiro" class="gr-link hidden" title="Voltar ao mês inteiro">mês inteiro</button>
+        <span class="gr-sep"></span>
+        <button id="gr-atualizar" class="btn btn-ghost" title="Buscar de novo (só baixa os dias que mudaram no BI)">
+            <i data-lucide="refresh-cw"></i> Atualizar
+        </button>
+    </div>
+</header>
+
+<div id="app">
+
+    <div id="gr-status" class="gr-status">Carregando...</div>
+
+    <div id="gr-conteudo" class="hidden" style="display:flex; flex-direction:column; gap:28px;">
+
+        <section id="gr-kpis" class="gr-kpis"></section>
+
+        <section class="gr-secao">
+            <div class="etapa-label">
+                <span class="etapa-num">PERÍODO</span>
+                <span class="etapa-title">Consolidado por empresa</span>
+                <div class="etapa-sep"></div>
+            </div>
+            <div id="gr-mes-tabela" class="gr-card"></div>
+        </section>
+
+        <section class="gr-secao">
+            <div class="etapa-label">
+                <span class="etapa-num">EVOLUÇÃO</span>
+                <span class="etapa-title">Cumprimento diário</span>
+                <div class="etapa-sep"></div>
+            </div>
+            <div class="gr-card gr-grafico-card">
+                <div id="gr-legenda" class="gr-legenda"></div>
+                <div id="gr-grafico"></div>
+            </div>
+        </section>
+
+        <section class="gr-secao">
+            <div class="etapa-label">
+                <span class="etapa-num">DIA A DIA</span>
+                <span class="etapa-title">Viagens por dia</span>
+                <div class="etapa-sep"></div>
+            </div>
+            <div class="gr-barra">
+                <div id="gr-chips" class="gr-chips"></div>
+                <div class="gr-barra-dir">
+                    <div class="seg" id="gr-visao" title="Corrido: dia após dia · Dia tipo: dias úteis, sábados e domingos, cada um com subtotal">
+                        <button data-visao="corrido">Corrido</button>
+                        <button data-visao="tipo">Dia tipo</button>
+                    </div>
+                    <button id="gr-csv" class="btn btn-ghost"><i data-lucide="download"></i> Exportar CSV</button>
+                </div>
+            </div>
+            <div id="gr-dias-tabela" class="gr-card"></div>
+        </section>
+
+        <section class="gr-notas">
+            <b>Como ler.</b>
+            <b>Planejadas</b>: viagens previstas no BI da Cittati, sem as extras.
+            <b>Realizadas</b>: as registradas pelo GPS mais as <b>editadas</b>, que são as não realizadas com motivo
+            #01 a #04 (o operador informa que a viagem rodou). <b>Cumprimento</b> = realizadas ÷ planejadas.
+            <b>Omissões</b>: as demais não realizadas, separadas entre <b>com motivo</b> (justificadas pela empresa) e
+            <b>sem motivo</b> (ainda não tratadas na Cittati: o número cai conforme a revisão diária é feita).
+            <b>Sem GPS</b>: editadas sem nenhum horário real registrado pelo GPS.
+            Os números mudam se a Cittati corrigir viagens: cada atualização do BI (de madrugada) é buscada de novo.
+        </section>
+    </div>
+
+</div>
+
+<script src="js/settings.js"></script>
+<script src="js/Cittati.js"></script>
+<script src="js/gerencial/GerencialDados.js"></script>
+<script src="js/gerencial/Gerencial.js"></script>
+<script>
+if (window.lucide) lucide.createIcons();   // ícones são enfeite: sem o CDN a página funciona
+Gerencial.iniciar();
+</script>
+
+</body>
+</html>
