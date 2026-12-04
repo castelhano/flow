@@ -278,15 +278,12 @@ const Gerencial = {
     },
 
     _renderMes() {
-        const totais = this.empresas.map(e => ({ e, t: this._totalMes(e.nome),
-            dias: this._serie(e.nome).filter(s => s.c).length }));
+        const totais = this.empresas.map(e => ({ e, t: this._totalMes(e.nome) }));
         const geral  = this._totalMes("*");
-        const nDias  = this._serie("*").length;
 
-        const linha = (rotulo, t, dias, total = false) => `
+        const linha = (rotulo, t, total = false) => `
             <tr class="${total ? "gr-total" : ""}">
                 <td>${rotulo}</td>
-                <td class="num${dias < nDias && !total ? " gr-alerta" : ""}">${total ? "" : `${dias}/${nDias}`}</td>
                 <td class="num">${this._n(t.planejadas)}</td>
                 <td class="num">${this._n(t.cumpridas)}</td>
                 <td class="num gr-destaque">${this._pct(t.cumprimento)}</td>
@@ -304,10 +301,10 @@ const Gerencial = {
             <table class="gr-tabela">
                 <thead>
                     <tr class="gr-grupo">
-                        <th></th><th></th><th colspan="4">Viagens</th><th colspan="4">Omissões</th><th colspan="3">Editadas (#)</th>
+                        <th></th><th colspan="4">Viagens</th><th colspan="4">Omissões</th><th colspan="3">Editadas (#)</th>
                     </tr>
                     <tr>
-                        <th>Empresa</th><th class="num" title="Dias do período em que a empresa tem viagens no BI ÷ dias do período. Abaixo do total: faltam dias no BI (planejadas e realizadas desses dias não entram).">Dias c/ dados</th>
+                        <th>Empresa</th>
                         <th class="num">Planejadas</th><th class="num" title="Registradas pelo GPS + editadas">Realizadas</th><th class="num">Cumprimento</th><th class="num" title="Só as registradas pelo GPS ÷ planejadas, sem as editadas #01–#04: o cumprimento como está no sistema">Cumpr. GPS</th>
                         <th class="num">Total</th><th class="num" title="Parte das omissões de todas as empresas">Partic.</th>
                         <th class="num" title="Não realizada com motivo da empresa">Com motivo</th><th class="num" title="Não realizada sem motivo lançado: ainda não tratada">Sem motivo</th>
@@ -315,8 +312,8 @@ const Gerencial = {
                     </tr>
                 </thead>
                 <tbody>
-                    ${totais.map(({ e, t, dias }) => linha(`<span class="gr-ponto" style="background:${e.cor}"></span>${this._esc(e.nomeCompleto)}`, t, dias)).join("")}
-                    ${linha("Total", geral, 0, true)}
+                    ${totais.map(({ e, t, dias }) => linha(`<span class="gr-ponto" style="background:${e.cor}"></span>${this._esc(e.nomeCompleto)}`, t)).join("")}
+                    ${linha("Total", geral, true)}
                 </tbody>
             </table>`;
     },
