@@ -290,6 +290,7 @@ const Gerencial = {
                 <td class="num">${this._n(t.planejadas)}</td>
                 <td class="num">${this._n(t.cumpridas)}</td>
                 <td class="num gr-destaque">${this._pct(t.cumprimento)}</td>
+                <td class="num">${this._pct(t.cumprimentoGps)}</td>
                 <td class="num">${this._n(t.omissoes)}</td>
                 <td class="num">${geral.omissoes ? this._pct(t.omissoes / geral.omissoes * 100, 1) : "–"}</td>
                 <td class="num">${this._n(t.omissoesComMotivo)}</td>
@@ -303,11 +304,11 @@ const Gerencial = {
             <table class="gr-tabela">
                 <thead>
                     <tr class="gr-grupo">
-                        <th></th><th></th><th colspan="3">Viagens</th><th colspan="4">Omissões</th><th colspan="3">Editadas (#)</th>
+                        <th></th><th></th><th colspan="4">Viagens</th><th colspan="4">Omissões</th><th colspan="3">Editadas (#)</th>
                     </tr>
                     <tr>
                         <th>Empresa</th><th class="num" title="Dias do período em que a empresa tem viagens no BI ÷ dias do período. Abaixo do total: faltam dias no BI (planejadas e realizadas desses dias não entram).">Dias c/ dados</th>
-                        <th class="num">Planejadas</th><th class="num" title="Registradas pelo GPS + editadas">Realizadas</th><th class="num">Cumprimento</th>
+                        <th class="num">Planejadas</th><th class="num" title="Registradas pelo GPS + editadas">Realizadas</th><th class="num">Cumprimento</th><th class="num" title="Só as registradas pelo GPS ÷ planejadas, sem as editadas #01–#04: o cumprimento como está no sistema">Cumpr. GPS</th>
                         <th class="num">Total</th><th class="num" title="Parte das omissões de todas as empresas">Partic.</th>
                         <th class="num" title="Não realizada com motivo da empresa">Com motivo</th><th class="num" title="Não realizada sem motivo lançado: ainda não tratada">Sem motivo</th>
                         <th class="num">Qtde</th><th class="num" title="Editadas ÷ realizadas">% realiz.</th><th class="num" title="Motivo # sem nenhum horário real no GPS">Sem GPS</th>
@@ -345,7 +346,7 @@ const Gerencial = {
                 `<span class="gr-tag gr-tag-${a.nivel}" title="${this._esc(a.dica)}">${consolidado ? `${this._esc(a.abbr)}: ` : ""}${this._esc(a.texto)}</span>`).join("");
             if (!s.c) {
                 const motivo = s.situacao === "erro" ? "erro ao buscar" : "sem dados no BI";
-                return `<tr class="gr-vazio"><td>${dia}</td><td colspan="9">${motivo}</td><td class="gr-obs">${alertas}</td></tr>`;
+                return `<tr class="gr-vazio"><td>${dia}</td><td colspan="10">${motivo}</td><td class="gr-obs">${alertas}</td></tr>`;
             }
             const c = s.c;
             return `<tr>
@@ -353,6 +354,7 @@ const Gerencial = {
                 <td class="num">${this._n(c.planejadas)}</td>
                 <td class="num">${this._n(c.cumpridas)}</td>
                 <td class="num gr-destaque">${this._pct(c.cumprimento)}</td>
+                <td class="num">${this._pct(c.cumprimentoGps)}</td>
                 <td class="num">${this._n(c.omissoes)}</td>
                 <td class="num">${this._n(c.omissoesComMotivo)}</td>
                 <td class="num${c.omissoesSemMotivo ? " gr-alerta" : ""}">${this._n(c.omissoesSemMotivo)}</td>
@@ -369,6 +371,7 @@ const Gerencial = {
                 <td class="num">${this._n(t.planejadas)}</td>
                 <td class="num">${this._n(t.cumpridas)}</td>
                 <td class="num gr-destaque">${this._pct(t.cumprimento)}</td>
+                <td class="num">${this._pct(t.cumprimentoGps)}</td>
                 <td class="num">${this._n(t.omissoes)}</td>
                 <td class="num">${this._n(t.omissoesComMotivo)}</td>
                 <td class="num">${this._n(t.omissoesSemMotivo)}</td>
@@ -384,7 +387,7 @@ const Gerencial = {
                 const dias = serie.filter(s => this._tipo(s.data) === tipo);
                 if (!dias.length) return "";
                 const comDados = dias.filter(s => s.c).length;
-                return `<tr class="gr-secao-tit"><td colspan="11">${titulo}
+                return `<tr class="gr-secao-tit"><td colspan="12">${titulo}
                             <span>${comDados} dia${comDados === 1 ? "" : "s"} com dados${comDados < dias.length ? ` de ${dias.length}` : ""}</span></td></tr>` +
                        dias.map(linhaDia).join("") +
                        linhaTotal(`Subtotal`, GerencialDados.somar(dias.map(s => s.c)), "gr-subtotal");
@@ -400,11 +403,11 @@ const Gerencial = {
             <table class="gr-tabela">
                 <thead>
                     <tr class="gr-grupo">
-                        <th></th><th colspan="3">Viagens</th><th colspan="3">Omissões</th><th colspan="3">Editadas (#)</th><th></th>
+                        <th></th><th colspan="4">Viagens</th><th colspan="3">Omissões</th><th colspan="3">Editadas (#)</th><th></th>
                     </tr>
                     <tr>
                         <th>Dia</th>
-                        <th class="num">Planejadas</th><th class="num">Realizadas</th><th class="num">Cumprimento</th>
+                        <th class="num">Planejadas</th><th class="num">Realizadas</th><th class="num">Cumprimento</th><th class="num" title="Só as registradas pelo GPS ÷ planejadas, sem as editadas #01–#04: o cumprimento como está no sistema">Cumpr. GPS</th>
                         <th class="num">Total</th><th class="num">Com motivo</th><th class="num">Sem motivo</th>
                         <th class="num">Qtde</th><th class="num">% realiz.</th><th class="num">Sem GPS</th>
                         <th>Observação</th>
@@ -532,7 +535,7 @@ const Gerencial = {
         if (!this.linhas) return;
         const num = v => v === null || v === undefined ? "" : String(Math.round(v * 100) / 100).replace(".", ",");
         const cab = ["Data", "Empresa", "Planejadas", "Realizadas GPS", "Editadas", "Editadas sem GPS",
-                     "Realizadas (GPS + editadas)", "Cumprimento %", "Omissões com motivo", "Omissões sem motivo",
+                     "Realizadas (GPS + editadas)", "Cumprimento %", "Cumprimento GPS %", "Omissões com motivo", "Omissões sem motivo",
                      "Omissões", "Editadas % das realizadas", "Observação"];
         const linhas = [cab];
         const alvos = [...this.empresas.map(e => [e.nome, e.nomeCompleto]), ["*", "Consolidado"]];
@@ -540,7 +543,7 @@ const Gerencial = {
             for (const s of this._serie(nome)) {
                 const c = s.c;
                 linhas.push([Cittati.isoParaBR(s.data), rotulo,
-                    c?.planejadas, c?.realizadas, c?.editadas, c?.editadasSemGps, c?.cumpridas, num(c?.cumprimento),
+                    c?.planejadas, c?.realizadas, c?.editadas, c?.editadasSemGps, c?.cumpridas, num(c?.cumprimento), num(c?.cumprimentoGps),
                     c?.omissoesComMotivo, c?.omissoesSemMotivo, c?.omissoes, num(c?.pctEditadas),
                     c ? s.alertas.map(a => `${a.abbr}: ${a.texto}`).join(" | ") : "sem dados"]);
             }

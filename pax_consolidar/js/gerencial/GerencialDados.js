@@ -17,6 +17,7 @@
 //   omissão    = não realizada sem motivo #; separada em com motivo
 //                (justificada pela empresa) e sem motivo (não tratada)
 //   cumprimento = (realizadas + editadas) / planejadas
+//   cumprimentoGps = realizadas / planejadas (só o GPS, sem as editadas)
 //
 // Não conhece a tela.
 // ============================================================
@@ -146,6 +147,7 @@ const GerencialDados = {
             cumpridas,
             omissoes:     c.omissoesComMotivo + c.omissoesSemMotivo,
             cumprimento:  c.planejadas ? cumpridas / c.planejadas * 100 : null,
+            cumprimentoGps: c.planejadas ? c.realizadas / c.planejadas * 100 : null,
             pctEditadas:  cumpridas    ? c.editadas / cumpridas * 100   : null
         };
     },
